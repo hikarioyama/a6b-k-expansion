@@ -1,0 +1,14 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editor cruft
+*~
+.*.swp
+.idea/
+.vscode/
+
+# Python / notebook cruft (in case scratch files land here)
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
