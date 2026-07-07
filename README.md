@@ -3,6 +3,13 @@
 **Force a top-8 Mixture-of-Experts router to fire 32 experts per token, then heal the resulting
 degradation with a router-frozen expert fine-tune — measured, honestly, with paired A/B tests.**
 
+<p align="center">
+  <img src="docs/assets/architecture_diagram.png" alt="Stock A3B (top-8) vs our A6B (top-32): the only structural edit is the router's top-k. Added ranks 9-32 carry 54% of the renormalized gate mass." width="720">
+</p>
+
+*The whole idea in one picture: identical weights, one routing constant changed. The added experts (orange) are load-bearing — 54% of the gate mass — but were never trained to collaborate. [Interactive version →](https://hikarioyama.github.io/a6b-k-expansion/arch_a3b_a6b.html)*
+
+
 This repository is a research log. It documents an ongoing campaign to turn **Qwen3.6-35B-A3B**
 (35B total / ~3B active, 256 experts per layer, native top-8 routing) into a **"35B-A6B"** regime by
 raising the inference-time router top-k to 32 (~6.6B active params/token, at **zero new weights**),
