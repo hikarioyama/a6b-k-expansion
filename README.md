@@ -30,8 +30,17 @@ Two self-contained, theme-aware HTML reports (no external assets, inline SVG cha
 | --- | --- |
 | [`docs/arch_a3b_a6b.html`](docs/arch_a3b_a6b.html) | **Architecture & tuning.** What the top-k edit changes inside the MoE block, why the added ranks 9–32 carry 54% of the gate mass, and the residual-delta ESFT recipe step by step. |
 | [`docs/healing_report.html`](docs/healing_report.html) | **Measurements.** The monotonic damage curve across k, three healing generations vs base@k8 (with p-values), and the generation-length hazard where SFT transfers *style* before *knowledge*. |
+| [`docs/workflow_timeline.html`](docs/workflow_timeline.html) | **Workflow.** A three-node timeline of the healing → probe → branch → RL pipeline: how the diagnosis re-ordered around making the router mobile (joint expert+router training) before deciding whether full-FFN capacity is needed. |
 
 There is also a small landing page at [`docs/index.html`](docs/index.html).
+
+### The pipeline at a glance
+
+<p align="center">
+  <img src="docs/assets/workflow_timeline.png" alt="Three-node workflow: Terminal-Bench pair → grad-gate → decisive probe (router-mobile joint) → branch (coordination-recovered vs capacity-bound → full-FFN) → RL (GRPO) → Terminal-Bench. Curved arrows show the main spine and cross-lane supply dependencies." width="820">
+</p>
+
+*Left→right is time; the three lanes are the compute nodes. The key decision: a single cheap probe with the router **unfrozen** (joint expert+router training, k randomized over {8,16,24,32}, with a base-routing KL anchor) tells us whether the residual ceiling is a **coordination** problem (fixable in the selected experts once the router can move) or a **capacity** problem (needs full-FFN). [Interactive version →](https://hikarioyama.github.io/a6b-k-expansion/workflow_timeline.html)*
 
 **How to view them.** GitHub renders `.html` files as source, not as pages. To see the reports
 rendered, either:
