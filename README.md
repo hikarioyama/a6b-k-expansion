@@ -7,7 +7,7 @@ degradation with a router-frozen expert fine-tune — measured, honestly, with p
   <img src="docs/assets/architecture_diagram.png" alt="Stock A3B (top-8) vs our A6B (top-32): the only structural edit is the router's top-k. Added ranks 9-32 carry 54% of the renormalized gate mass." width="720">
 </p>
 
-*The whole idea in one picture: identical weights, one routing constant changed. The added experts (orange) are load-bearing — 54% of the gate mass — but were never trained to collaborate. [Interactive version →](https://hikarioyama.github.io/a6b-k-expansion/arch_a3b_a6b.html)*
+*The whole idea in one picture: identical weights, one routing constant changed. The added experts (orange) are load-bearing — 54% of the gate mass — but were never trained to collaborate. [Interactive version →](docs/arch_a3b_a6b.html)*
 
 
 This repository is a research log. It documents an ongoing campaign to turn **Qwen3.6-35B-A3B**
@@ -31,6 +31,7 @@ Two self-contained, theme-aware HTML reports (no external assets, inline SVG cha
 | [`docs/arch_a3b_a6b.html`](docs/arch_a3b_a6b.html) | **Architecture & tuning.** What the top-k edit changes inside the MoE block, why the added ranks 9–32 carry 54% of the gate mass, and the residual-delta ESFT recipe step by step. |
 | [`docs/healing_report.html`](docs/healing_report.html) | **Measurements.** The monotonic damage curve across k, three healing generations vs base@k8 (with p-values), and the generation-length hazard where SFT transfers *style* before *knowledge*. |
 | [`docs/workflow_timeline.html`](docs/workflow_timeline.html) | **Workflow.** A three-node timeline of the healing → probe → branch → RL pipeline: how the diagnosis re-ordered around making the router mobile (joint expert+router training) before deciding whether full-FFN capacity is needed. |
+| [`knowledge/README.md`](knowledge/README.md) | **Research knowledge graph.** Atomic, Obsidian-compatible notes connecting project measurements, paper claims, inferences, and experiment decisions. |
 
 There is also a small landing page at [`docs/index.html`](docs/index.html).
 
@@ -40,7 +41,7 @@ There is also a small landing page at [`docs/index.html`](docs/index.html).
   <img src="docs/assets/workflow_timeline.png" alt="Three-node workflow: Terminal-Bench pair → grad-gate → decisive probe (router-mobile joint) → branch (coordination-recovered vs capacity-bound → full-FFN) → RL (GRPO) → Terminal-Bench. Curved arrows show the main spine and cross-lane supply dependencies." width="820">
 </p>
 
-*Left→right is time; the three lanes are the compute nodes. The key decision: a single cheap probe with the router **unfrozen** (joint expert+router training, k randomized over {8,16,24,32}, with a base-routing KL anchor) tells us whether the residual ceiling is a **coordination** problem (fixable in the selected experts once the router can move) or a **capacity** problem (needs full-FFN). [Interactive version →](https://hikarioyama.github.io/a6b-k-expansion/workflow_timeline.html)*
+*Left→right is time; the three lanes are the compute nodes. The key decision: a single cheap probe with the router **unfrozen** (joint expert+router training, k randomized over {8,16,24,32}, with a base-routing KL anchor) tells us whether the residual ceiling is a **coordination** problem (fixable in the selected experts once the router can move) or a **capacity** problem (needs full-FFN). [Interactive version →](docs/workflow_timeline.html)*
 
 **How to view them.** GitHub renders `.html` files as source, not as pages. To see the reports
 rendered, either:
@@ -127,6 +128,9 @@ This is a snapshot of live work, not a finished model release. What is still run
 - **GRPO reinforcement learning** with a rule-based patch-similarity reward, following the
   [SWE-RL](https://arxiv.org/abs/2502.18449) recipe (planned).
 - **Terminal-Bench evaluation** — the north-star agentic benchmark (in progress).
+- **B2 continual-training study** — extending the selected-expert delta checkpoint from step 500
+  toward step 1000 under a frozen schedule, with step 750 retained as an early-stopping candidate.
+  The evidence and decision boundary are recorded in the [knowledge graph](knowledge/README.md).
 - Continued **MBPP generation-length analysis**: the mixed patch still compresses MBPP generations
   (median 531 vs base 2852 tokens) and loses MBPP by −10.2 pt (p < .0001) while HumanEval stays at
   parity; an earlier checkpoint may dominate the final one (evaluation in progress).
